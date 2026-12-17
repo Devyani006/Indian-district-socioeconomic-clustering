@@ -12,14 +12,6 @@ The file `PCA_HL_2011_Release.xls` was reviewed but intentionally excluded: the 
 - `data/NFHS_5_India_Districts_Factsheet_Data.xls` — NFHS-5 district factsheet source workbook.
 - `requirements.txt` — Python dependencies.
 
-## Run in Google Colab
-1. Open https://colab.research.google.com/
-2. Upload `Indian_Districts_KMeans_PCA.ipynb`.
-3. Run cells from top to bottom.
-4. When prompted, upload `data/NFHS_5_India_Districts_Factsheet_Data.xls`.
-5. Inspect the Elbow graph and set `CHOSEN_K` to a defensible value before running the final clustering cells.
-6. Review the cluster profiles and PCA explained-variance output before writing conclusions.
-
 ## Data sources
 1. MoHFW, Government of India & IIPS, NFHS-5 India Districts Factsheets Data (Provisional):  
    https://data.gov.in/catalog/national-family-health-survey-5-nfhs-5-india-districts-factsheet-data-provisional
