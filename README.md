@@ -1,23 +1,47 @@
 # Grouping Indian Districts by Socio-Economic and Health Indicators
 
-This project uses K-Means clustering, the Elbow Method, and PCA to explore similarities among Indian districts using NFHS-5 (2019–2021) district indicators.
+## Overview
+This project applies unsupervised machine learning (K-Means Clustering) to group Indian districts based on comparable socio-economic, sanitation, and healthcare indicators. By identifying clusters of districts with similar development profiles, this analysis aims to support evidence-informed policy planning and resource allocation.
 
-## Important scope note
-The provided NFHS-5 district factsheet does not contain direct district-level income. Electricity access and clean cooking fuel are used only as household living-standard proxies, not as income. The literacy variable is women aged 15–49 who are literate, not overall district literacy.
+## Problem Statement
+India's vast geographic and demographic diversity makes uniform policy implementation challenging. Identifying regions with similar socio-economic and health profiles allows for targeted interventions. This project clusters districts using data from the National Family Health Survey-5 (NFHS-5).
 
-The file `PCA_HL_2011_Release.xls` was reviewed but intentionally excluded: the Census catalogue identifies it as the Primary Census Abstract for **houseless** households and individuals, so it cannot provide district-wide literacy rates for the general population.
+## Dataset
+- **Source:** Ministry of Health and Family Welfare (MoHFW), Government of India, and International Institute for Population Sciences (IIPS).
+- **Survey:** National Family Health Survey-5 (NFHS-5), 2019–2021 (Provisional District Factsheets).
+- **Link:** [Open Government Data Platform India](https://data.gov.in/catalog/national-family-health-survey-5-nfhs-5-india-districts-factsheet-data-provisional)
 
-## Files
-- `Indian_Districts_KMeans_PCA.ipynb` — complete Google Colab notebook.
-- `data/NFHS_5_India_Districts_Factsheet_Data.xls` — NFHS-5 district factsheet source workbook.
-- `requirements.txt` — Python dependencies.
+### Data Dictionary (Selected Features)
+1. **Women literacy (15-49, %):** Percentage of women age 15-49 who are literate.
+2. **Improved sanitation (%):** Population living in households using an improved sanitation facility.
+3. **Electricity access (%):** Population living in households with electricity.
+4. **Clean cooking fuel (%):** Households using clean fuel for cooking.
+5. **Health insurance coverage (%):** Households with any usual member covered under a health insurance/financing scheme.
+6. **Institutional births (%):** Institutional births in the 5 years preceding the survey.
 
-## Data sources
-1. MoHFW, Government of India & IIPS, NFHS-5 India Districts Factsheets Data (Provisional):  
-   https://data.gov.in/catalog/national-family-health-survey-5-nfhs-5-india-districts-factsheet-data-provisional
-2. NFHS-5 official survey information:  
-   https://www.nfhsiips.in/nfhsuser/nfhs5.php
-3. Census of India, PCA HS: Primary Census Abstract Data for Houseless (2011), reviewed but excluded from district-wide analysis:  
-   https://censusindia.gov.in/nada/index.php/catalog/5047
+## Methodology
+1. **Data Preprocessing:** Handled missing values via median imputation. Standardized features using `StandardScaler` to ensure equal weight for all indicators.
+2. **Clustering:** Applied **K-Means Clustering**. The optimal number of clusters (`K=4`) was determined using the **Elbow Method**.
+3. **Dimensionality Reduction:** Used **Principal Component Analysis (PCA)** to reduce the 6-dimensional feature space into 2 dimensions for visualization. The first two principal components explain **62.36%** of the total variance.
 
-Attribute NFHS-5 data to the Ministry of Health and Family Welfare and IIPS. Refer to the source catalogue for applicable reuse terms.
+## Key Findings (K=4 Clusters)
+- **Cluster 0 (High Development):** High literacy, sanitation, electricity, and institutional births.
+- **Cluster 1 (Moderate Development, High Insurance):** Moderate indicators but notably high health insurance coverage.
+- **Cluster 2 (Lower-Middle Development):** Below-average performance across most socio-economic and health indicators.
+- **Cluster 3 (Vulnerable/Low Development):** Lowest access to electricity, clean cooking fuel, and institutional births, requiring urgent policy intervention.
+
+## Technologies Used
+- **Python 3**
+- **Pandas & NumPy** (Data Manipulation)
+- **Scikit-Learn** (K-Means, PCA, StandardScaler)
+- **Matplotlib & Seaborn** (Data Visualization)
+
+## How to Run
+1. Clone the repository.
+2. Install dependencies: `pip install -r requirements.txt`
+3. Download the NFHS-5 dataset and place it in the project directory.
+4. Open the Jupyter Notebook and run all cells.
+
+## Limitations
+- The literacy indicator represents women aged 15-49, which serves as a proxy for household education but does not capture male or elderly literacy rates.
+- Data is provisional as per the NFHS-5 factsheet release.
