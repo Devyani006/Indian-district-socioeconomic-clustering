@@ -36,12 +36,44 @@ India's vast geographic and demographic diversity makes uniform policy implement
 - **Scikit-Learn** (K-Means, PCA, StandardScaler)
 - **Matplotlib & Seaborn** (Data Visualization)
 
-## How to Run
-1. Clone the repository.
-2. Install dependencies: `pip install -r requirements.txt`
-3. Download the NFHS-5 dataset and place it in the project directory.
-4. Open the Jupyter Notebook and run all cells.
+## Streamlit Dashboard
+An interactive dashboard (`app.py`) built with Streamlit and Plotly visualises the notebook results. It reads the precomputed files in `Outputs/` and does **not** retrain any model.
 
+Pages: Overview, District Explorer, Cluster Analysis, Socioeconomic Analysis, District Comparison (with CSV download).
+
+### Project Structure
+```
+app.py                                  # Streamlit dashboard
+requirements.txt                        # Dashboard dependencies (used by Streamlit Cloud)
+requirements-notebook.txt               # Extra dependencies for the notebook
+Indian_Districts_KMeans_PCA.ipynb       # Analysis pipeline
+data/                                   # Raw NFHS-5 / Census files
+Outputs/
+  district_cluster_assignments.csv      # Indicators + K-Means cluster per district
+  district_pca_coordinates.csv          # PC1 / PC2 per district
+  cluster_profiles.csv                  # Mean indicators per cluster
+```
+
+### Run Locally
+```bash
+git clone https://github.com/Devyani006/Indian-district-socioeconomic-clustering.git
+cd Indian-district-socioeconomic-clustering
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+Open http://localhost:8501.
+
+### Deploy on Streamlit Community Cloud
+1. Push the repository to GitHub (`app.py`, `requirements.txt` and the three CSVs in `Outputs/` must be committed).
+2. Sign in at https://share.streamlit.io with GitHub and click **Create app**.
+3. Select the repository, branch `main` and main file path `app.py`.
+4. Click **Deploy**.
+
+## Re-running the Notebook
+1. `pip install -r requirements-notebook.txt`
+2. Keep the NFHS-5 data in `data/` and run all cells of the notebook to regenerate `Outputs/`.
 ## Limitations
 - The literacy indicator represents women aged 15-49, which serves as a proxy for household education but does not capture male or elderly literacy rates.
 - Data is provisional as per the NFHS-5 factsheet release.
