@@ -25,10 +25,12 @@ India's vast geographic and demographic diversity makes uniform policy implement
 3. **Dimensionality Reduction:** Used **Principal Component Analysis (PCA)** to reduce the 6-dimensional feature space into 2 dimensions for visualization. The first two principal components explain **62.36%** of the total variance.
 
 ## Key Findings (K=4 Clusters)
-- **Cluster 0 (High Development):** High literacy, sanitation, electricity, and institutional births.
-- **Cluster 1 (Moderate Development, High Insurance):** Moderate indicators but notably high health insurance coverage.
-- **Cluster 2 (Lower-Middle Development):** Below-average performance across most socio-economic and health indicators.
-- **Cluster 3 (Vulnerable/Low Development):** Lowest access to electricity, clean cooking fuel, and institutional births, requiring urgent policy intervention.
+- **Cluster 0 (298 districts):** Highest women's literacy (82.1%), electricity access (98.9%), clean cooking fuel (74.9%) and institutional births (95.1%). Sanitation is high (81.0%) and health insurance coverage is moderate (33.9%).
+- **Cluster 1 (204 districts):** Highest health insurance coverage (62.5%, about double that of every other cluster). Near-universal electricity (97.9%) and high institutional births (91.5%). Literacy (72.5%) and sanitation (69.8%) are in the middle, and clean cooking fuel is 43.0%.
+- **Cluster 2 (174 districts):** Lowest literacy (61.8%), sanitation (56.5%), electricity access (93.0%) and health insurance coverage (26.4%). Clean cooking fuel is low (35.1%) and institutional births are 80.9%.
+- **Cluster 3 (31 districts):** Lowest institutional births (52.7%, far below the other clusters, which are 80.9-95.1%) and lowest clean cooking fuel (33.4%). Highest sanitation (85.4%) and high literacy (81.8%), with electricity at 95.5% and health insurance at 32.4%.
+
+Cluster sizes and values come from `Outputs/district_cluster_assignments.csv` and `Outputs/cluster_profiles.csv`; "highest" and "lowest" are relative to the four clusters.
 
 ## Technologies Used
 - **Python 3**

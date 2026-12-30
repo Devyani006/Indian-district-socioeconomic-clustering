@@ -1,10 +1,12 @@
-﻿"""Streamlit dashboard: Indian District Socioeconomic Clustering (NFHS-5, K-Means + PCA).
+"""Streamlit dashboard: Indian District Socioeconomic Clustering (NFHS-5, K-Means + PCA).
 
 The dashboard reuses the precomputed outputs of the notebook
 (`Indian_Districts_KMeans_PCA.ipynb`) stored in the `Outputs/` folder.
 No new clustering model is trained here.
 """
 from pathlib import Path
+
+import inspect
 
 import numpy as np
 import pandas as pd
@@ -30,6 +32,12 @@ INDICATORS = [
 
 NAVY, NAVY_2, TEAL, TEXT, MUTED = "#0B1B33", "#12294A", "#14B8A6", "#E6EEF7", "#8FA3BF"
 CLUSTER_COLORS = ["#14B8A6", "#F59E0B", "#6366F1", "#F43F5E", "#38BDF8", "#A3E635"]
+
+# Streamlit >= 1.50 uses width='stretch'; older versions use use_container_width.
+PLOT_W = ({'width': 'stretch'} if 'width' in inspect.signature(st.plotly_chart).parameters
+          else {'use_container_width': True})
+DF_W = ({'width': 'stretch'} if 'width' in inspect.signature(st.dataframe).parameters
+        else {'use_container_width': True})
 
 st.set_page_config(page_title="Indian District Clustering", layout="wide",
                    initial_sidebar_state="expanded")
@@ -175,13 +183,13 @@ def page_overview():
         fig = px.bar(counts, x="Cluster", y="Districts", color="Cluster", text="Districts",
                      color_discrete_map=CMAP, title="Districts per cluster")
         fig.update_layout(showlegend=False)
-        st.plotly_chart(style(fig, 380), width="stretch")
+        st.plotly_chart(style(fig, 380), **PLOT_W)
     with right:
         fig = px.scatter(DF, x="PC1", y="PC2", color="Cluster label", hover_name=DISTRICT,
                          hover_data={STATE: True, "Cluster label": False},
                          color_discrete_map=CMAP, category_orders=CORDER,
                          title="PCA projection of districts")
-        st.plotly_chart(style(fig, 380), width="stretch")
+        st.plotly_chart(style(fig, 380), **PLOT_W)
 
     st.markdown("#### Methodology")
     st.markdown(
@@ -190,7 +198,7 @@ def page_overview():
         "- K-Means with K=4 (chosen with the elbow method in the notebook).\n"
         "- PCA to two components for visualisation.\n"
         "- Limitation: literacy refers to women aged 15-49; data are provisional.")
-    st.dataframe(pd.DataFrame({"Indicator": INDICATORS}), hide_index=True, width="stretch")
+    st.dataframe(pd.DataFrame({"Indicator": INDICATORS}), hide_index=True, **DF_W)
 
 
 def page_explorer():
@@ -211,7 +219,7 @@ def page_explorer():
         st.warning("No districts match the current filters.")
         return
     cols = [DISTRICT, STATE, CLUSTER, *INDICATORS]
-    st.dataframe(d[cols], hide_index=True, width="stretch", height=330)
+    st.dataframe(d[cols], hide_index=True, **DF_W, height=330)
     st.download_button("Download results (CSV)", csv_bytes(d[cols]), "district_explorer.csv", "text/csv")
 
     st.markdown("#### District detail")
@@ -231,7 +239,7 @@ def page_explorer():
     fig.add_bar(x=[short(i) for i in INDICATORS], y=mean_c.values, name=f"Cluster {r[CLUSTER]} mean",
                 marker_color="#64748B")
     fig.update_layout(barmode="group", title="District vs. its cluster average (%)")
-    st.plotly_chart(style(fig, 380), width="stretch")
+    st.plotly_chart(style(fig, 380), **PLOT_W)
 
 
 def page_cluster():
@@ -244,14 +252,14 @@ def page_cluster():
             counts.columns = ["Cluster", "Districts"]
             fig = px.pie(counts, names="Cluster", values="Districts", hole=0.55, color="Cluster",
                          color_discrete_map=CMAP, title="K-Means cluster distribution")
-            st.plotly_chart(style(fig, 460), width="stretch")
+            st.plotly_chart(style(fig, 460), **PLOT_W)
         with r:
             fig = px.scatter(DF, x="PC1", y="PC2", color="Cluster label", hover_name=DISTRICT,
                              hover_data={STATE: True, "Cluster label": False},
                              color_discrete_map=CMAP, category_orders=CORDER,
                              title="PCA scatter plot (PC1 vs PC2)")
             fig.update_traces(marker=dict(size=7, opacity=0.8))
-            st.plotly_chart(style(fig, 460), width="stretch")
+            st.plotly_chart(style(fig, 460), **PLOT_W)
         v = pca_variance(DF[INDICATORS].to_numpy())
         st.caption(f"PC1 explains {v[0]*100:.2f}% and PC2 {v[1]*100:.2f}% of the variance "
                    f"({v.sum()*100:.2f}% together).")
@@ -262,12 +270,12 @@ def page_cluster():
         fig = px.bar(long, x="Indicator", y="Mean (%)", color="Cluster label", barmode="group",
                      color_discrete_map=CMAP, category_orders=CORDER,
                      title="Mean indicator value by cluster")
-        st.plotly_chart(style(fig, 460), width="stretch")
+        st.plotly_chart(style(fig, 460), **PLOT_W)
         ind = st.selectbox("Distribution of an indicator by cluster", INDICATORS)
         fig = px.box(DF, x="Cluster label", y=ind, color="Cluster label", points="outliers",
                      color_discrete_map=CMAP, category_orders=CORDER, hover_name=DISTRICT)
         fig.update_layout(showlegend=False)
-        st.plotly_chart(style(fig, 420), width="stretch")
+        st.plotly_chart(style(fig, 420), **PLOT_W)
     with t3:
         mean = DF.groupby(CLUSTER)[INDICATORS].mean()
         sel = st.multiselect("Clusters to show", CLUSTERS, default=CLUSTERS,
@@ -282,13 +290,13 @@ def page_cluster():
         fig.update_layout(title="Cluster profile radar (mean %)",
                           polar=dict(bgcolor=NAVY_2, radialaxis=dict(range=[0, 100], gridcolor="#1E3A5F"),
                                      angularaxis=dict(gridcolor="#1E3A5F")))
-        st.plotly_chart(style(fig, 500), width="stretch")
+        st.plotly_chart(style(fig, 500), **PLOT_W)
 
         z = (mean - DF[INDICATORS].mean()) / DF[INDICATORS].std()
         fig = px.imshow(z.rename(columns=short).rename(index=lambda x: f"Cluster {x}"),
                         color_continuous_scale="Tealrose", zmin=-2, zmax=2, aspect="auto",
                         text_auto=".2f", title="Cluster mean relative to national mean (z-score)")
-        st.plotly_chart(style(fig, 360), width="stretch")
+        st.plotly_chart(style(fig, 360), **PLOT_W)
 
         st.markdown("##### Cluster summary")
         rows = []
@@ -297,9 +305,9 @@ def page_cluster():
             rows.append({"Cluster": f"Cluster {c}", "Districts": int((DF[CLUSTER] == c).sum()),
                          "Relatively strongest": short(top.index[0]),
                          "Relatively weakest": short(top.index[-1])})
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.dataframe(pd.DataFrame(rows), hide_index=True, **DF_W)
         st.markdown("##### Notebook cluster profiles (`Outputs/cluster_profiles.csv`)")
-        st.dataframe(PROF, hide_index=True, width="stretch")
+        st.dataframe(PROF, hide_index=True, **DF_W)
 
 
 def page_socio():
@@ -316,31 +324,31 @@ def page_socio():
             fig = px.histogram(d, x=ind, color="Cluster label", nbins=30, barmode="overlay",
                                opacity=0.7, color_discrete_map=CMAP, category_orders=CORDER,
                                title=f"{short(ind)}: distribution")
-            l.plotly_chart(style(fig, 400), width="stretch")
+            l.plotly_chart(style(fig, 400), **PLOT_W)
             sm = d.groupby(STATE)[ind].mean().sort_values()
             n = min(10, len(sm))
             sel = pd.concat([sm.head(n), sm.tail(n)]).drop_duplicates().reset_index()
             fig = px.bar(sel, x=ind, y=STATE, orientation="h", title=f"State/UT mean: lowest and highest",
                          color_discrete_sequence=[TEAL])
             fig.update_yaxes(categoryorder="total ascending")
-            r.plotly_chart(style(fig, 400), width="stretch")
+            r.plotly_chart(style(fig, 400), **PLOT_W)
             a, b = st.columns(2)
             top = d.nlargest(5, ind)[[DISTRICT, STATE, ind]]
             low = d.nsmallest(5, ind)[[DISTRICT, STATE, ind]]
             a.markdown("**Top 5 districts**")
-            a.dataframe(top, hide_index=True, width="stretch")
+            a.dataframe(top, hide_index=True, **DF_W)
             b.markdown("**Bottom 5 districts**")
-            b.dataframe(low, hide_index=True, width="stretch")
+            b.dataframe(low, hide_index=True, **DF_W)
     with tabs[-1]:
         corr = d[INDICATORS].corr().rename(columns=short).rename(index=short)
         fig = px.imshow(corr, text_auto=".2f", zmin=-1, zmax=1, color_continuous_scale="Tealrose",
                         title="Pearson correlation between indicators", aspect="auto")
-        st.plotly_chart(style(fig, 560), width="stretch")
+        st.plotly_chart(style(fig, 560), **PLOT_W)
         x = st.selectbox("X axis", INDICATORS, index=0)
         y = st.selectbox("Y axis", INDICATORS, index=1)
         fig = px.scatter(d, x=x, y=y, color="Cluster label", hover_name=DISTRICT,
                          color_discrete_map=CMAP, category_orders=CORDER)
-        st.plotly_chart(style(fig, 440), width="stretch")
+        st.plotly_chart(style(fig, 440), **PLOT_W)
 
 
 def page_compare():
@@ -361,13 +369,13 @@ def page_compare():
         return
     sel = pool[pool["_k"].isin(picks)]
     cols = [DISTRICT, STATE, CLUSTER, *INDICATORS]
-    st.dataframe(sel[cols], hide_index=True, width="stretch")
+    st.dataframe(sel[cols], hide_index=True, **DF_W)
 
     long = sel.melt(id_vars=["_k"], value_vars=INDICATORS, var_name="Indicator", value_name="Value (%)")
     long["Indicator"] = long["Indicator"].map(short)
     fig = px.bar(long, x="Indicator", y="Value (%)", color="_k", barmode="group",
                  title="Indicator comparison", color_discrete_sequence=CLUSTER_COLORS)
-    st.plotly_chart(style(fig, 440), width="stretch")
+    st.plotly_chart(style(fig, 440), **PLOT_W)
 
     cats = [short(i) for i in INDICATORS]
     fig = go.Figure()
@@ -378,14 +386,14 @@ def page_compare():
     fig.update_layout(title="Radar comparison",
                       polar=dict(bgcolor=NAVY_2, radialaxis=dict(range=[0, 100], gridcolor="#1E3A5F"),
                                  angularaxis=dict(gridcolor="#1E3A5F")))
-    st.plotly_chart(style(fig, 480), width="stretch")
+    st.plotly_chart(style(fig, 480), **PLOT_W)
 
     fig = px.scatter(DF, x="PC1", y="PC2", opacity=0.25, color_discrete_sequence=["#64748B"],
                      title="Selected districts in PCA space", hover_name=DISTRICT)
     fig.add_trace(go.Scatter(x=sel["PC1"], y=sel["PC2"], mode="markers+text", text=sel[DISTRICT],
                              textposition="top center", marker=dict(size=12, color=TEAL),
                              name="Selected"))
-    st.plotly_chart(style(fig, 440), width="stretch")
+    st.plotly_chart(style(fig, 440), **PLOT_W)
 
     st.download_button("Download filtered dataset (CSV)", csv_bytes(pool[cols]),
                        "filtered_districts.csv", "text/csv")

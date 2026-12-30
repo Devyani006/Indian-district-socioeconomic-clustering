@@ -4,3 +4,10 @@ __pycache__/
 venv/
 .env
 .DS_Store
+
+.streamlit/secrets.toml
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
