@@ -67,15 +67,6 @@ streamlit run app.py
 ```
 Open http://localhost:8501.
 
-### Deploy on Streamlit Community Cloud
-1. Push the repository to GitHub (`app.py`, `requirements.txt` and the three CSVs in `Outputs/` must be committed).
-2. Sign in at https://share.streamlit.io with GitHub and click **Create app**.
-3. Select the repository, branch `main` and main file path `app.py`.
-4. Click **Deploy**.
-
-## Re-running the Notebook
-1. `pip install -r requirements-notebook.txt`
-2. Keep the NFHS-5 data in `data/` and run all cells of the notebook to regenerate `Outputs/`.
 ## Limitations
 - The literacy indicator represents women aged 15-49, which serves as a proxy for household education but does not capture male or elderly literacy rates.
 - Data is provisional as per the NFHS-5 factsheet release.
